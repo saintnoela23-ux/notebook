@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>다음 커리어 · 지원 노트</title>
+<style>
+  :root { --bg:#f6f5f1; --card:#fff; --ink:#1f2328; --sub:#6b7280; --line:#e4e2dc; --main:#2f5d50; --pub:#1d4f91; --pri:#8a5a00; --warn:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 "Pretendard","Malgun Gothic",system-ui,sans-serif; }
+  header { padding:14px 16px 0; max-width:760px; margin:0 auto; }
+  h1 { font-size:19px; margin:0 0 2px; }
+  .stamp { color:var(--sub); font-size:13px; }
+  nav { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); overflow-x:auto; white-space:nowrap; padding:8px 12px; max-width:760px; margin:0 auto; }
+  nav button { border:0; background:none; padding:8px 12px; font:inherit; color:var(--sub); border-radius:999px; cursor:pointer; }
+  nav button.on { background:var(--main); color:#fff; }
+  main { max-width:760px; margin:0 auto; padding:12px 12px 60px; }
+  h2 { font-size:16px; margin:18px 4px 8px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; }
+  .title { font-weight:600; margin:4px 0; word-break:keep-all; }
+  .org { color:var(--sub); font-size:14px; }
+  .tags span { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; margin:0 4px 4px 0; border:1px solid var(--line); }
+  .t-pub { background:#e8f0fb; color:var(--pub); border-color:#c9dbf3 !important; }
+  .t-pri { background:#f3f4f6; color:#374151; }
+  .t-top { background:#fdf3d8; color:var(--pri); border-color:#f0dca0 !important; }
+  .t-d { background:#fdecea; color:var(--warn); border-color:#f6cdc8 !important; }
+  .t-end { background:#eee; color:#777; }
+  dl { display:grid; grid-template-columns:76px 1fr; gap:2px 8px; margin:8px 0; font-size:14px; }
+  dt { color:var(--sub); } dd { margin:0; word-break:break-all; }
+  .unk { color:#9a9a9a; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button.b, a.b, select, input, textarea { font:inherit; }
+  button.b, a.b { display:inline-block; min-height:40px; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--ink); text-decoration:none; cursor:pointer; }
+  button.b.main { background:var(--main); color:#fff; border-color:var(--main); }
+  select, input[type=text], input[type=date], textarea { width:100%; padding:9px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  textarea { min-height:90px; }
+  .nums { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .num { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center; }
+  .num b { display:block; font-size:22px; }
+  .num span { font-size:12px; color:var(--sub); }
+  .note { color:var(--sub); font-size:13px; margin:6px 4px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; background:var(--card); }
+  th, td { border:1px solid var(--line); padding:7px; text-align:left; vertical-align:top; }
+  th { background:#f1efe9; font-weight:600; white-space:nowrap; }
+  .ok { color:#1a7f37; } .bad { color:var(--warn); } .skip { color:var(--sub); }
+  details summary { cursor:pointer; color:var(--main); font-size:14px; }
+  .chips button { border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 12px; margin:0 6px 8px 0; font:inherit; cursor:pointer; }
+  .chips button.on { background:var(--ink); color:#fff; }
+  label.chk { display:flex; gap:8px; align-items:center; padding:6px 0; }
+  .scroll { overflow-x:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>다음 커리어 · 지원 노트</h1>
+  <div class="stamp" id="stamp">불러오는 중.</div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+
+<script>
+const TABS = ['새 공고', '대시보드', '공고 비교', '일정·알림', '제출 체크', '답변 연습'];
+const STATUSES = ['준비 중', '지원 완료', '서류 합격', '서류 탈락', '면접 예정', '최종 합격', '불합격', '지원 포기'];
+const DONE = ['서류 탈락', '최종 합격', '불합격', '지원 포기'];
+const DEFAULT_DOCS = ['입사지원서', '자기소개서', '경력증명서', '자격증 사본', '최종학교 졸업증명서', '성적증명서', '개인정보 동의서'];
+const DEFAULT_QS = ['1분 자기소개', '지원 동기', '이직 사유', '결산 업무 경험', '세무 신고 경험', '자금 관리 경험', '업무 중 실수와 수습 경험', '입사 후 계획'];
+const KEY = 'apply-notebook-v1';
+
+let DATA = { jobs: [], updated: null };
+let STATUS = { sources: {}, 직접확인: [] };
+let tab = localStorage.getItem(KEY + '-tab') || TABS[0];
+let filter = '전체';
+let S = load();
+
+function load() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { s = {}; }
+  return { records: s.records || [], skipped: s.skipped || [], answers: s.answers || {}, compare: s.compare || [], docs: s.docs || DEFAULT_DOCS.slice(), qs: s.qs || DEFAULT_QS.slice() };
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
+
+// 날짜는 한국 시간 기준
+function today() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+function daysLeft(d) { return d ? Math.round((Date.parse(d) - Date.parse(today())) / 86400000) : null; }
+function ddayText(d) {
+  const n = daysLeft(d);
+  if (n === null) return '마감일 미확인';
+  if (n < 0) return '마감 지남';
+  return n === 0 ? '오늘 마감' : 'D-' + n;
+}
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const show = (v) => (v === null || v === undefined || v === '' ? '<span class="unk">미확인</span>' : esc(v));
+const isClosed = (d) => { const n = daysLeft(d); return n !== null && n < 0; };
+
+// 화면의 모든 건수는 이 함수 하나에서 나옴 (위아래 숫자가 서로 다르지 않게)
+function view() {
+  const skippedOrgs = new Set(S.skipped.map((x) => x.org));
+  const recJobIds = new Set(S.records.map((r) => r.jobId).filter(Boolean));
+  const all = DATA.jobs;
+  const open = all.filter((j) => !isClosed(j.deadline));
+  const closed = all.filter((j) => isClosed(j.deadline));
+  const inRecord = open.filter((j) => recJobIds.has(j.id));
+  const hidden = open.filter((j) => !recJobIds.has(j.id) && skippedOrgs.has(j.org));
+  const fresh = open.filter((j) => !recJobIds.has(j.id) && !skippedOrgs.has(j.org));
+  const active = S.records.filter((r) => !DONE.includes(r.status));
+  const todo = active.filter((r) => r.status === '준비 중' && !isClosed(r.deadline));
+  const expired = active.filter((r) => r.status === '준비 중' && isClosed(r.deadline));
+  const watch = [...fresh, ...todo];
+  return {
+    all, open, closed, inRecord, hidden, fresh, active, todo, expired,
+    week: watch.filter((x) => { const n = daysLeft(x.deadline); return n !== null && n >= 0 && n <= 7; }),
+    noDate: watch.filter((x) => !x.deadline),
+    pub: fresh.filter((j) => j.sector === '공공'),
+    priv: fresh.filter((j) => j.sector !== '공공'),
+  };
+}
+
+function sectorTag(sector) {
+  return sector === '공공' ? '<span class="t-pub">공공기관</span>' : sector === '민간' ? '<span class="t-pri">민간</span>' : '<span class="t-pri">구분 미확인</span>';
+}
+
+function jobCard(j) {
+  const n = daysLeft(j.deadline);
+  const picked = S.compare.includes(j.id);
+  return `<div class="card">
+    <div class="tags">${sectorTag(j.sector)}${j.우선 ? '<span class="t-top">우선 조건</span>' : ''}<span class="${n !== null && n <= 7 ? 't-d' : ''}">${ddayText(j.deadline)}</span>${j.sector === '공공' && j.경력요구 ? `<span>${esc(j.경력요구)}</span>` : ''}</div>
+    <div class="title">${esc(j.title || '')}</div>
+    <div class="org">${show(j.org)} · ${esc(j.source)}</div>
+    <dl>
+      <dt>마감일</dt><dd>${show(j.deadline)}${j.deadlineNote ? ' (' + esc(j.deadlineNote) + ')' : ''}</dd>
+      <dt>채용인원</dt><dd>${j.headcount ? esc(j.headcount) + '명 (공고 전체)' : show(null)}</dd>
+      <dt>고용형태</dt><dd>${show(j.empType)}</dd>
+      <dt>근무지</dt><dd>${show(j.location)}</dd>
+      <dt>연봉</dt><dd>${show(j.salary)}</dd>
+    </dl>
+    <details><summary>자격요건${j.sector === '공공' ? ' · 경력 조건' : ''}</summary>
+      <div class="note">${j.sector === '공공' ? '경력 조건: ' + show(j.경력요구) + '<br>' : ''}${show(j.qualification)}</div>
+    </details>
+    <div class="row" style="margin-top:10px">
+      ${j.url ? `<a class="b" href="${esc(j.url)}" target="_blank" rel="noopener">원문${j.urlNote ? ' (' + esc(j.urlNote) + ')' : ''}</a>` : '<span class="unk">원문 링크 미확인</span>'}
+      <button class="b main" data-act="track" data-id="${esc(j.id)}">지원 준비</button>
+      <button class="b" data-act="skip" data-id="${esc(j.id)}">이 회사 넘기기</button>
+      <button class="b" data-act="cmp" data-id="${esc(j.id)}">${picked ? '비교 빼기' : '비교 담기'}</button>
+    </div>
+  </div>`;
+}
+
+function pageNew(v) {
+  const list = filter === '공공' ? v.pub : filter === '민간' ? v.priv : v.fresh;
+  const sorted = [...list].sort((a, b) => Number(b.우선) - Number(a.우선) || ((a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1));
+  return `<div class="chips">
+      ${[['전체', v.fresh.length], ['공공', v.pub.length], ['민간', v.priv.length]].map(([n, c]) => `<button data-act="filter" data-id="${n}" class="${filter === n ? 'on' : ''}">${n} ${c}</button>`).join('')}
+    </div>
+    <div class="note">수집된 진행 공고 ${v.open.length}건 = 새 공고 ${v.fresh.length} + 지원 기록에 있음 ${v.inRecord.length} + 넘긴 회사 ${v.hidden.length}. 마감 지나 종료 ${v.closed.length}건.</div>
+    ${sorted.length ? sorted.map(jobCard).join('') : '<div class="card">조건에 맞는 새 공고 없음.</div>'}
+    <h2>직접 확인할 곳 (자동 수집 안 됨)</h2>
+    <div class="card">${(STATUS.직접확인 || []).map((d) => `<div style="padding:5px 0"><a href="${esc(d.주소)}" target="_blank" rel="noopener">${esc(d.이름)}</a> <span class="note">${esc(d.사유)}</span></div>`).join('') || '없음.'}</div>`;
+}
+
+function recordCard(r) {
+  const closed = r.status === '준비 중' && isClosed(r.deadline);
+  return `<div class="card">
+    <div class="tags">${sectorTag(r.sector)}<span class="${closed ? 't-end' : ''}">${closed ? '마감 지남' : ddayText(r.deadline)}</span></div>
+    <div class="title">${esc(r.title || '')}</div>
+    <div class="org">${show(r.org)}</div>
+    <div class="row" style="margin-top:8px">
+      <select data-act="status" data-id="${esc(r.id)}" style="max-width:170px" aria-label="지원 결과">${STATUSES.map((s) => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select>
+      ${r.url ? `<a class="b" href="${esc(r.url)}" target="_blank" rel="noopener">원문</a>` : ''}
+      <button class="b" data-act="delrec" data-id="${esc(r.id)}">삭제</button>
+    </div>
+    <input type="text" data-act="memo" data-id="${esc(r.id)}" value="${esc(r.memo || '')}" placeholder="메모" style="margin-top:8px">
+  </div>`;
+}
+
+function pageDash(v) {
+  const by = (s) => S.records.filter((r) => r.status === s).length;
+  const first = [...v.todo].sort((a, b) => ((a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1));
+  return `<div class="nums">
+      <div class="num"><b>${v.fresh.length}</b><span>새 공고</span></div>
+      <div class="num"><b>${v.week.length}</b><span>7일 이내 마감</span></div>
+      <div class="num"><b>${v.noDate.length}</b><span>마감일 미확인</span></div>
+      <div class="num"><b>${v.todo.length}</b><span>준비 중</span></div>
+      <div class="num"><b>${by('지원 완료') + by('서류 합격') + by('면접 예정')}</b><span>진행 중인 지원</span></div>
+      <div class="num"><b>${S.records.length}</b><span>지원 기록 전체</span></div>
+    </div>
+    <div class="note">7일 이내 마감·마감일 미확인은 "새 공고 + 준비 중"을 합쳐 센 값. 일정·알림 화면과 같은 기준.</div>
+    <h2>먼저 챙길 일 ${first.length}건</h2>
+    ${first.length ? first.map(recordCard).join('') : '<div class="card">준비 중인 지원 없음. 새 공고에서 "지원 준비"를 누르면 여기에 나옴.</div>'}
+    ${v.expired.length ? `<h2>마감 지난 준비 건 ${v.expired.length}건</h2><div class="note">할 일에서 빠짐. 지원했으면 결과를 바꾸고, 아니면 "지원 포기"로 정리.</div>${v.expired.map(recordCard).join('')}` : ''}
+    <h2>지원 기록 ${S.records.length}건</h2>
+    ${S.records.filter((r) => !first.includes(r) && !v.expired.includes(r)).map(recordCard).join('') || '<div class="note">그 밖의 기록 없음.</div>'}
+    <h2>지원 기록 직접 추가</h2>
+    <div class="card">
+      <input type="text" id="a-org" placeholder="회사·기관명"><div style="height:6px"></div>
+      <input type="text" id="a-title" placeholder="공고명·직무"><div style="height:6px"></div>
+      <div class="row"><select id="a-sector" style="max-width:130px"><option>공공</option><option>민간</option></select>
+      <input type="date" id="a-dead" style="max-width:170px" aria-label="마감일">
+      <select id="a-status" style="max-width:150px">${STATUSES.map((s) => `<option>${s}</option>`).join('')}</select></div>
+      <div style="height:8px"></div><button class="b main" data-act="addrec">추가</button>
+    </div>
+    <h2>넘긴 회사 ${S.skipped.length}곳</h2>
+    <div class="card">${S.skipped.map((x) => `<div class="row" style="justify-content:space-between;padding:4px 0"><span>${esc(x.org)}</span><button class="b" data-act="unskip" data-id="${esc(x.org)}">되돌리기</button></div>`).join('') || '없음.'}
+      <div class="row" style="margin-top:8px"><input type="text" id="s-org" placeholder="넘길 회사명 직접 입력" style="flex:1;min-width:160px"><button class="b" data-act="addskip">추가</button></div>
+    </div>
+    <h2>기기 옮기기</h2>
+    <div class="card"><div class="note">지원 기록은 이 기기에만 저장됨. 폰과 PC 사이는 파일로 옮김.</div>
+      <div class="row"><button class="b" data-act="export">파일로 내보내기</button><label class="b">파일에서 가져오기<input type="file" id="imp" accept="application/json" hidden></label></div>
+    </div>`;
+}
+
+function pageCompare() {
+  const picks = S.compare.map((id) => DATA.jobs.find((j) => j.id === id)).filter(Boolean);
+  if (!picks.length) return '<div class="card">비교할 공고 없음. 새 공고에서 "비교 담기"를 누르면 여기에 나란히 나옴.</div>';
+  const rows = [['구분', (j) => sectorTag(j.sector)], ['기관', (j) => show(j.org)], ['마감', (j) => show(j.deadline) + ' · ' + ddayText(j.deadline)], ['채용인원', (j) => (j.headcount ? esc(j.headcount) + '명' : show(null))], ['고용형태', (j) => show(j.empType)], ['근무지', (j) => show(j.location)], ['연봉', (j) => show(j.salary)], ['경력 조건', (j) => show(j.경력요구)], ['자격요건', (j) => show(j.qualification)], ['원문', (j) => (j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener">열기</a>` : show(null))]];
+  return `<div class="scroll"><table><tr><th>항목</th>${picks.map((j) => `<th>${esc(j.title || '')} <button class="b" data-act="cmp" data-id="${esc(j.id)}">빼기</button></th>`).join('')}</tr>
+    ${rows.map(([n, f]) => `<tr><th>${n}</th>${picks.map((j) => `<td>${f(j)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+
+function pageSchedule(v) {
+  const items = [...v.todo.map((r) => ({ d: r.deadline, t: r.title, o: r.org, k: '준비 중' })), ...v.fresh.map((j) => ({ d: j.deadline, t: j.title, o: j.org, k: '새 공고' }))]
+    .sort((a, b) => ((a.d || '9999') < (b.d || '9999') ? -1 : 1));
+  const cls = { 성공: 'ok', 실패: 'bad', 건너뜀: 'skip' };
+  return `<h2>마감 일정 ${items.length}건 (7일 이내 ${v.week.length}건 · 마감일 미확인 ${v.noDate.length}건)</h2>
+    <div class="scroll"><table><tr><th>마감</th><th>남은 날</th><th>공고</th><th>구분</th></tr>
+    ${items.map((x) => `<tr><td>${show(x.d)}</td><td>${ddayText(x.d)}</td><td>${esc(x.t || '')}<br><span class="note">${show(x.o)}</span></td><td>${x.k}</td></tr>`).join('') || '<tr><td colspan="4">없음.</td></tr>'}</table></div>
+    <h2>출처별 수집 상태</h2>
+    <div class="scroll"><table><tr><th>출처</th><th>결과</th><th>마지막 수집</th><th>내용</th></tr>
+    ${Object.entries(STATUS.sources || {}).map(([n, s]) => `<tr><td>${esc(n)}</td><td class="${cls[s.상태] || ''}">${esc(s.상태 || '미확인')}</td><td>${show(s.마지막성공 || s.시도)}</td><td>${s.상태 === '성공' ? `읽음 ${s.읽은건수} · 조건 맞음 ${s.조건맞음} · 새 공고 ${s.새공고}` : show(s.사유)}</td></tr>`).join('') || '<tr><td colspan="4">수집 기록 없음.</td></tr>'}</table></div>
+    <h2>알림</h2>
+    <div class="card">매일 아침 1회 수집. 조건에 맞는 새 공고가 있을 때만 텔레그램으로 알림. 수집 실패 시 실패 알림. 월요일마다 직접 확인할 곳 안내.</div>`;
+}
+
+function pageDocs(v) {
+  const list = S.records.filter((r) => !DONE.includes(r.status));
+  return `${list.length ? list.map((r) => `<div class="card"><div class="title">${esc(r.title || '')}</div><div class="org">${show(r.org)} · ${ddayText(r.deadline)}</div>
+      ${S.docs.map((d) => `<label class="chk"><input type="checkbox" data-act="doc" data-id="${esc(r.id)}" data-doc="${esc(d)}" ${r.checks && r.checks[d] ? 'checked' : ''}>${esc(d)}</label>`).join('')}
+      <div class="note">${S.docs.filter((d) => r.checks && r.checks[d]).length} / ${S.docs.length} 준비됨.</div></div>`).join('') : '<div class="card">진행 중인 지원 없음.</div>'}
+    <h2>서류 목록 고치기</h2>
+    <div class="card"><textarea id="docs-edit">${esc(S.docs.join('\n'))}</textarea><div class="note">한 줄에 하나씩. 공고마다 요구 서류가 다르므로 원문 확인 필요.</div><button class="b" data-act="savedocs">저장</button></div>`;
+}
+
+function pagePractice() {
+  return `${S.qs.map((q, i) => `<div class="card"><div class="title">${esc(q)}</div><textarea data-act="ans" data-id="${i}" placeholder="답변 메모">${esc(S.answers[q] || '')}</textarea></div>`).join('')}
+    <h2>질문 목록 고치기</h2>
+    <div class="card"><textarea id="qs-edit">${esc(S.qs.join('\n'))}</textarea><div class="note">한 줄에 하나씩.</div><button class="b" data-act="saveqs">저장</button></div>`;
+}
+
+function render() {
+  const v = view();
+  document.getElementById('nav').innerHTML = TABS.map((t) => `<button class="${t === tab ? 'on' : ''}" data-act="tab" data-id="${t}">${t}${t === '새 공고' ? ' ' + v.fresh.length : ''}</button>`).join('');
+  document.getElementById('stamp').textContent = DATA.updated ? `마지막 수집 ${DATA.updated} (한국 시간) · 오늘 ${today()}` : '수집 자료를 불러오지 못함.';
+  const pages = { '새 공고': pageNew, '대시보드': pageDash, '공고 비교': pageCompare, '일정·알림': pageSchedule, '제출 체크': pageDocs, '답변 연습': pagePractice };
+  document.getElementById('main').innerHTML = pages[tab](v);
+  const imp = document.getElementById('imp');
+  if (imp) imp.onchange = importFile;
+}
+
+function importFile(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  f.text().then((t) => {
+    const s = JSON.parse(t);
+    if (!Array.isArray(s.records)) throw new Error('형식 다름');
+    if (!confirm(`이 기기의 기록을 파일 내용(지원 기록 ${s.records.length}건, 넘긴 회사 ${(s.skipped || []).length}곳)으로 바꿈. 계속?`)) return;
+    localStorage.setItem(KEY, JSON.stringify(s));
+    S = load();
+    render();
+  }).catch(() => alert('가져오기 실패: 지원 노트에서 내보낸 파일이 아님.'));
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || ['SELECT', 'INPUT', 'TEXTAREA'].includes(el.tagName)) return;
+  const { act, id } = el.dataset;
+  const job = DATA.jobs.find((j) => j.id === id);
+  if (act === 'tab') { tab = id; localStorage.setItem(KEY + '-tab', tab); window.scrollTo(0, 0); }
+  if (act === 'filter') filter = id;
+  if (act === 'track' && job) S.records.push({ id: 'r' + Date.now(), jobId: job.id, org: job.org, title: job.title, deadline: job.deadline, sector: job.sector, url: job.url, status: '준비 중', memo: '', checks: {}, updated: today() });
+  if (act === 'skip' && job && job.org && !S.skipped.some((x) => x.org === job.org)) S.skipped.push({ org: job.org, date: today() });
+  if (act === 'unskip') S.skipped = S.skipped.filter((x) => x.org !== id);
+  if (act === 'addskip') { const o = document.getElementById('s-org').value.trim(); if (o && !S.skipped.some((x) => x.org === o)) S.skipped.push({ org: o, date: today() }); }
+  if (act === 'cmp') S.compare = S.compare.includes(id) ? S.compare.filter((x) => x !== id) : [...S.compare, id].slice(-3);
+  if (act === 'delrec' && confirm('이 지원 기록을 삭제함. 계속?')) S.records = S.records.filter((r) => r.id !== id);
+  if (act === 'addrec') {
+    const org = document.getElementById('a-org').value.trim();
+    const title = document.getElementById('a-title').value.trim();
+    if (!org && !title) return alert('회사명이나 공고명을 입력.');
+    S.records.push({ id: 'r' + Date.now(), jobId: null, org: org || null, title: title || null, deadline: document.getElementById('a-dead').value || null, sector: document.getElementById('a-sector').value, url: null, status: document.getElementById('a-status').value, memo: '', checks: {}, updated: today() });
+  }
+  if (act === 'savedocs') S.docs = document.getElementById('docs-edit').value.split('\n').map((x) => x.trim()).filter(Boolean);
+  if (act === 'saveqs') S.qs = document.getElementById('qs-edit').value.split('\n').map((x) => x.trim()).filter(Boolean);
+  if (act === 'export') {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }));
+    a.download = `지원노트_${today()}.json`;
+    a.click();
+    return;
+  }
+  save();
+  render();
+});
+
+document.addEventListener('change', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const { act, id } = el.dataset;
+  const rec = S.records.find((r) => r.id === id);
+  if (act === 'status' && rec) { rec.status = el.value; rec.updated = today(); save(); render(); }
+  if (act === 'memo' && rec) { rec.memo = el.value; save(); }
+  if (act === 'doc' && rec) { rec.checks = rec.checks || {}; rec.checks[el.dataset.doc] = el.checked; save(); render(); }
+  if (act === 'ans') { S.answers[S.qs[Number(id)]] = el.value; save(); }
+});
+
+Promise.all([
+  fetch('data/jobs.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ jobs: [], updated: null })),
+  fetch('data/status.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ sources: {}, 직접확인: [] })),
+]).then(([d, s]) => { DATA = d; STATUS = s; render(); });
+</script>
+</body>
+</html>
