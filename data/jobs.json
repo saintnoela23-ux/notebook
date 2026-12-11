@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11 14:11",
+ "updated": "2026-12-12 08:35",
  "jobs": [
   {
    "id": "alio:307308",
@@ -55,7 +55,7 @@
    ],
    "firstSeen": "2026-12-09",
    "lastSeen": "2026-12-11",
-   "state": "진행"
+   "state": "종료"
   },
   {
    "id": "alio:307618",
@@ -82,7 +82,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-11",
+   "lastSeen": "2026-12-12",
    "state": "진행"
   },
   {
@@ -110,7 +110,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-11",
+   "lastSeen": "2026-12-12",
    "state": "진행"
   },
   {
@@ -138,7 +138,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-11",
+   "lastSeen": "2026-12-12",
    "state": "진행"
   },
   {
@@ -166,7 +166,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-11",
+   "lastSeen": "2026-12-12",
    "state": "진행"
   },
   {
@@ -223,7 +223,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-11",
+   "lastSeen": "2026-12-12",
    "state": "진행"
   },
   {
@@ -251,7 +251,36 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-11",
+   "lastSeen": "2026-12-12",
+   "state": "진행"
+  },
+  {
+   "id": "gojobs:401942",
+   "source": "나라일터",
+   "sector": "공공",
+   "org": "서울특별시교육청 서울특별시서부교육지원청 예일초등학교",
+   "title": "2026학년도 예일초등학교 사무행정실무사 모집 공고",
+   "jobField": null,
+   "posted": "2026-12-11",
+   "deadline": "2026-12-18",
+   "headcount": null,
+   "empType": null,
+   "location": null,
+   "qualification": null,
+   "careerType": null,
+   "salary": null,
+   "url": "https://www.gojobs.go.kr/apmList.do?menuNo=401&mngrMenuYn=N&selMenuNo=400&upperMenuNo=",
+   "urlNote": "목록에서 제목으로 찾기",
+   "경력요구": null,
+   "우선": false,
+   "이유": [
+    "직무: 사무",
+    "지역 추정: 서울 (근무지 미확인)",
+    "고용형태 미확인",
+    "연봉 미확인"
+   ],
+   "firstSeen": "2026-12-12",
+   "lastSeen": "2026-12-12",
    "state": "진행"
   },
   {
@@ -279,7 +308,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-10",
-   "lastSeen": "2026-12-11",
+   "lastSeen": "2026-12-12",
    "state": "진행"
   }
  ]
