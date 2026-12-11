@@ -91,15 +91,18 @@ if (fresh.jobs.length > 0) {
   }
 }
 
-// 2) 수집이 실패한 출처가 있으면 알려 줌 (조용히 멈추는 일 방지)
+// 아침 실행(11시 전)과 낮 재시도 실행을 구분
+const morning = kstNow().getUTCHours() < 11;
+
+// 2) 낮 재시도까지 실패한 출처만 알려 줌 (아침에 잠깐 안 된 것은 낮에 다시 시도하므로 알리지 않음)
 const failed = Object.entries(status.sources || {}).filter(([, v]) => v.상태 === '실패');
-if (failed.length > 0) {
-  await send('<b>수집 실패</b>\n' + failed.map(([n, v]) => `${esc(n)}: ${esc(v.사유)}`).join('\n'));
+if (failed.length > 0 && (!morning || args.includes('--dry'))) {
+  await send('<b>오늘 수집이 안 된 출처</b>\n' + failed.map(([n, v]) => `· ${esc(n)}: ${esc(v.사유)}`).join('\n') + '\n\n기존 목록은 그대로 있음. 내일 아침 자동으로 다시 시도. 따로 하실 일 없음.');
   sent += 1;
 }
 
-// 3) 월요일마다: 자동 수집이 안 되는 곳 직접 확인 안내
-if (kstNow().getUTCDay() === 1 && (status.직접확인 || []).length > 0) {
+// 3) 월요일 아침마다: 자동 수집이 안 되는 곳 직접 확인 안내
+if (morning && kstNow().getUTCDay() === 1 && (status.직접확인 || []).length > 0) {
   await send('<b>이번 주 직접 확인할 곳</b>\n' + status.직접확인.map((d) => `· <a href="${esc(d.주소)}">${esc(d.이름)}</a>`).join('\n'));
   sent += 1;
 }

@@ -29,6 +29,11 @@ const fresh = [];
 
 for (const src of SOURCES) {
   const prev = status.sources[src.name] || {};
+  // 오늘 이미 성공한 출처는 다시 읽지 않음 (하루 1회 원칙, 낮 실행은 아침에 실패한 곳만 다시 시도)
+  if (prev.상태 === '성공' && (prev.마지막성공 || '').startsWith(today) && !process.argv.includes('--force')) {
+    console.log(`[${src.name}] 오늘 이미 수집함: 건너뜀`);
+    continue;
+  }
   try {
     const res = await src.fn(cfg, process.env);
     if (res.skipped) {

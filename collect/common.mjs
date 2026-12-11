@@ -27,17 +27,31 @@ export function clean(v) {
   return s === '' ? null : s;
 }
 
-export async function getText(url, opt = {}) {
-  const res = await fetch(url, {
-    ...opt,
-    headers: { 'User-Agent': 'apply-notebook/1.0 (personal daily reader)', ...(opt.headers || {}) },
-    signal: AbortSignal.timeout(30000),
-  });
-  if (!res.ok) throw new Error(`응답 ${res.status}`);
-  return await res.text();
-}
-
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// 접속이 잠깐 안 될 때를 대비해 3번까지 다시 시도 (10초, 40초 쉬고)
+export async function getText(url, opt = {}) {
+  const waits = [10000, 40000];
+  let last;
+  for (let i = 0; i <= waits.length; i++) {
+    try {
+      const res = await fetch(url, {
+        ...opt,
+        headers: { 'User-Agent': 'apply-notebook/1.0 (personal daily reader)', ...(opt.headers || {}) },
+        signal: AbortSignal.timeout(30000),
+      });
+      if (res.ok) return await res.text();
+      last = new Error(`사이트 응답 오류 ${res.status}`);
+      if (res.status < 500) throw last; // 인증키 오류 등은 다시 해도 같으므로 바로 끝냄
+    } catch (e) {
+      if (e === last) throw e;
+      const code = e.cause?.code || e.name || '';
+      last = new Error(`접속 안 됨 (${code || e.message})`);
+    }
+    if (i < waits.length) await sleep(waits[i]);
+  }
+  throw last;
+}
 
 // 연봉 문구에서 만원 단위 숫자를 뽑음. 못 뽑으면 null
 export function salaryManwon(text) {

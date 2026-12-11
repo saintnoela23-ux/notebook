@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11 08:46",
+ "updated": "2026-12-11 09:25",
  "jobs": [
   {
    "id": "alio:307308",
@@ -54,7 +54,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-10",
+   "lastSeen": "2026-12-11",
    "state": "진행"
   },
   {
@@ -82,7 +82,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-10",
+   "lastSeen": "2026-12-11",
    "state": "진행"
   },
   {
@@ -110,7 +110,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-10",
+   "lastSeen": "2026-12-11",
    "state": "진행"
   },
   {
@@ -138,7 +138,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-10",
+   "lastSeen": "2026-12-11",
    "state": "진행"
   },
   {
@@ -166,7 +166,36 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-10",
+   "lastSeen": "2026-12-11",
+   "state": "진행"
+  },
+  {
+   "id": "gojobs:401860",
+   "source": "나라일터",
+   "sector": "공공",
+   "org": "서울과학기술대학교",
+   "title": "서울과학기술대학교 대학회계 연봉제직원(실습원 라급) 공개경쟁채용 접수 기간 연장 공고",
+   "jobField": null,
+   "posted": "2026-12-10",
+   "deadline": "2026-12-17",
+   "headcount": null,
+   "empType": null,
+   "location": null,
+   "qualification": null,
+   "careerType": null,
+   "salary": null,
+   "url": "https://www.gojobs.go.kr/apmList.do?menuNo=401&mngrMenuYn=N&selMenuNo=400&upperMenuNo=",
+   "urlNote": "목록에서 제목으로 찾기",
+   "경력요구": null,
+   "우선": false,
+   "이유": [
+    "직무: 회계",
+    "지역 추정: 서울 (근무지 미확인)",
+    "고용형태 미확인",
+    "연봉 미확인"
+   ],
+   "firstSeen": "2026-12-11",
+   "lastSeen": "2026-12-11",
    "state": "진행"
   },
   {
@@ -194,7 +223,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-10",
+   "lastSeen": "2026-12-11",
    "state": "진행"
   },
   {
@@ -222,7 +251,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-09",
-   "lastSeen": "2026-12-10",
+   "lastSeen": "2026-12-11",
    "state": "진행"
   },
   {
@@ -250,7 +279,7 @@
     "연봉 미확인"
    ],
    "firstSeen": "2026-12-10",
-   "lastSeen": "2026-12-10",
+   "lastSeen": "2026-12-11",
    "state": "진행"
   }
  ]

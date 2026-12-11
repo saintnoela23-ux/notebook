@@ -3,6 +3,7 @@ name: 매일 공고 수집
 on:
   schedule:
     - cron: '30 22 * * *'   # 한국 시간 매일 오전 7시 30분
+    - cron: '30 3 * * *'    # 한국 시간 낮 12시 30분: 아침에 실패한 출처만 다시 시도
   workflow_dispatch:          # 직접 한 번 돌려 보기 버튼
 
 permissions:
