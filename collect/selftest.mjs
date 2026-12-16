@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const cond = JSON.parse(readFileSync(new URL('./config.json', import.meta.url), 'utf8')).조건;
 const cases = [
-  ['공공 정규 광명 회계', { title: '일반직(회계) 채용', org: '광명○○공사', location: '경기', empType: '정규직', salary: null }, '맞음(우선)'],
+  ['공공 정규 광명 회계', { title: '일반직(회계) 채용', org: '광명○○공사', location: '경기', empType: '정규직', salary: null }, '맞음'],
   ['민간 구로 연봉 3,500', { title: '회계 담당자', org: 'A사', location: '서울 구로구', empType: '정규직', salary: '3,500만원' }, '제외'],
   ['민간 금천 연봉 4,200', { title: '재무회계 경력', org: 'B사', location: '서울 금천구', empType: '정규직', salary: '4,200만원' }, '맞음(우선)'],
   ['민간 금천 연봉 3,900', { title: '세무 담당', org: 'B사', location: '서울 금천구', empType: '정규직', salary: '3,900만원' }, '맞음'],
@@ -12,7 +12,13 @@ const cases = [
   ['합격자 발표', { title: '회계직 최종합격자 공고', org: '서울○○', location: '서울', empType: null, salary: null }, '제외'],
   ['기간제 사무', { title: '기간제근로자(사무보조) 채용', org: '구로구', location: null, empType: null, salary: null }, '제외'],
   ['비정규직만 뽑는 공공 공고', { title: '직원 채용', jobField: '경영.회계.사무', org: 'D원', location: '서울', empType: '비정규직', salary: null }, '제외'],
-  ['정규직·비정규직 함께', { title: '직원 채용', jobField: '경영.회계.사무', org: 'E원', location: '서울', empType: '정규직,비정규직', salary: null }, '맞음'],
+  ['직무 대분류만 있는 공고', { title: '직원 채용', jobField: '경영.회계.사무', org: 'E원', location: '서울', empType: '정규직,비정규직', salary: null }, '제외'],
+  ['전산행정 오탐 방지', { title: '전산행정(응급의료정보화팀)', jobField: '경영.회계.사무', location: '서울', empType: '무기계약직' }, '제외'],
+  ['대학회계 실습원 오탐 방지', { title: '서울과학기술대학교 대학회계 연봉제직원(실습원 라급)', location: '서울' }, '제외'],
+  ['사무행정직 포함', { title: '사무행정직 6급 채용', location: '서울', empType: '정규직' }, '맞음'],
+  ['사무보조 장애 제한 확인', { title: '공무직근로자(사무보조-장애)', org: '서울청' }, '제외'],
+  ['정산 담당 포함', { title: '매입매출 정산 담당', location: '서울 금천구', empType: '정규직', salary: '4,000만원' }, '맞음(우선)'],
+  ['총무 단독 제외', { title: '총무 담당', location: '서울', empType: '정규직' }, '제외'],
   ['근무지 없는 지방 기관', { title: '공무직(행정) 채용', org: '전북○○청', location: null, empType: null, salary: null }, '제외'],
 ];
 let bad = 0;

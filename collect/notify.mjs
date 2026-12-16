@@ -5,13 +5,14 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { kstNow, kstToday } from './common.mjs';
+import { judge, kstNow, kstToday } from './common.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(here, '..', 'data');
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry');
 const TEST = args.includes('--test');
+const REVIEW = args.includes('--review'); // 기존 진행 공고를 새 필터로 1회 재검토
 const token = process.env.TELEGRAM_BOT_TOKEN;
 const chat = process.env.TELEGRAM_CHAT_ID;
 
@@ -33,7 +34,11 @@ function card(j) {
     `고용형태: ${esc(val(j.empType))} / 근무지: ${esc(val(j.location))}`,
   ];
   if (j.sector === '공공') lines.push(`경력 조건: ${esc(val(j.경력요구))}`);
-  if (j.salary) lines.push(`연봉: ${esc(j.salary)}`);
+  lines.push(`연봉: ${esc(val(j.salary))}`);
+  const relevance = j.이유?.find((s) => s.startsWith('직무:'));
+  if (relevance) lines.push(esc(relevance));
+  if (j.이유?.some((s) => s.includes('겸임'))) lines.push('겸임 범위 확인 필요');
+  if (REVIEW) lines.push('접수 상태·퇴근시간·야근·실근무지는 원문 확인 필요');
   if (j.url) lines.push(`<a href="${esc(j.url)}">원문 보기</a>${j.urlNote ? ` (${esc(j.urlNote)})` : ''}`);
   return lines.join('\n');
 }
@@ -80,12 +85,19 @@ if (TEST) {
 
 const fresh = JSON.parse(await readFile(path.join(dataDir, 'new.json'), 'utf8').catch(() => '{"jobs":[]}'));
 const status = JSON.parse(await readFile(path.join(dataDir, 'status.json'), 'utf8').catch(() => '{"sources":{}}'));
+const cond = JSON.parse(await readFile(path.join(here, 'config.json'), 'utf8')).조건;
+const candidates = REVIEW ? JSON.parse(await readFile(path.join(dataDir, 'jobs.json'), 'utf8')).jobs : fresh.jobs;
+const filtered = candidates.filter((j) => !j.deadline || j.deadline >= kstToday()).flatMap((j) => {
+  const verdict = judge(j, cond);
+  return verdict.맞음 ? [{ ...j, 우선: verdict.우선, 이유: verdict.이유 }] : [];
+});
+console.log(`직무·조건 재검토: 후보 ${candidates.length} / 알림 ${filtered.length} / 제외 ${candidates.length - filtered.length}`);
 let sent = 0;
 
 // 1) 조건에 맞는 새 공고
-if (fresh.jobs.length > 0) {
-  const sorted = [...fresh.jobs].sort((a, b) => Number(b.우선) - Number(a.우선) || ((a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1));
-  for (const part of chunks(`<b>새 공고 ${sorted.length}건</b> (${fresh.date})`, sorted.map(card))) {
+if (filtered.length > 0) {
+  const sorted = [...filtered].sort((a, b) => Number(b.우선) - Number(a.우선) || ((a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1));
+  for (const part of chunks(`<b>${REVIEW ? '직무 필터 시험 · 기존 공고 재검토' : '새 공고'} ${sorted.length}건</b> (${REVIEW ? kstToday() : fresh.date})`, sorted.map(card))) {
     await send(part);
     sent += 1;
   }
@@ -96,13 +108,13 @@ const morning = kstNow().getUTCHours() < 11;
 
 // 2) 낮 재시도까지 실패한 출처만 알려 줌 (아침에 잠깐 안 된 것은 낮에 다시 시도하므로 알리지 않음)
 const failed = Object.entries(status.sources || {}).filter(([, v]) => v.상태 === '실패');
-if (failed.length > 0 && (!morning || args.includes('--dry'))) {
+if (!REVIEW && failed.length > 0 && (!morning || args.includes('--dry'))) {
   await send('<b>오늘 수집이 안 된 출처</b>\n' + failed.map(([n, v]) => `· ${esc(n)}: ${esc(v.사유)}`).join('\n') + '\n\n기존 목록은 그대로 있음. 내일 아침 자동으로 다시 시도. 따로 하실 일 없음.');
   sent += 1;
 }
 
 // 3) 월요일 아침마다: 자동 수집이 안 되는 곳 직접 확인 안내
-if (morning && kstNow().getUTCDay() === 1 && (status.직접확인 || []).length > 0) {
+if (!REVIEW && morning && kstNow().getUTCDay() === 1 && (status.직접확인 || []).length > 0) {
   await send('<b>이번 주 직접 확인할 곳</b>\n' + status.직접확인.map((d) => `· <a href="${esc(d.주소)}">${esc(d.이름)}</a>`).join('\n'));
   sent += 1;
 }
