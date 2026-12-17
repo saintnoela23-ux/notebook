@@ -1,33 +1,4 @@
 {
  "date": "2026-12-17",
- "jobs": [
-  {
-   "id": "gojobs:402293",
-   "source": "나라일터",
-   "sector": "공공",
-   "org": "경기도교육청 안산국제비즈니스고등학교",
-   "title": "[긴급]2026학년도 안산국제비즈니스고등학교 교육공무직원(행정실무사) 채용 공고",
-   "jobField": null,
-   "posted": "2026-12-16",
-   "deadline": "2026-12-21",
-   "headcount": null,
-   "empType": null,
-   "location": null,
-   "qualification": null,
-   "careerType": null,
-   "salary": null,
-   "url": "https://www.gojobs.go.kr/apmList.do?menuNo=401&mngrMenuYn=N&selMenuNo=400&upperMenuNo=",
-   "urlNote": "목록에서 제목으로 찾기",
-   "경력요구": null,
-   "우선": false,
-   "이유": [
-    "직무: 행정실무 (모집명·세부직무 기준)",
-    "지역 추정: 경기 (근무지 미확인)",
-    "고용형태: 공무직",
-    "연봉 미확인"
-   ],
-   "firstSeen": "2026-12-17",
-   "lastSeen": "2026-12-17"
-  }
- ]
+ "jobs": []
 }
