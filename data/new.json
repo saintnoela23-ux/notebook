@@ -1,4 +1,59 @@
 {
- "date": "2026-12-22",
- "jobs": []
+ "date": "2026-12-23",
+ "jobs": [
+  {
+   "id": "alio:308260",
+   "source": "잡알리오",
+   "sector": "공공",
+   "org": "분당서울대학교병원",
+   "title": "분당서울대학교병원 신입(사무직) 직원 채용공고",
+   "jobField": "보건.의료",
+   "posted": "2026-12-22",
+   "deadline": "2026-12-31",
+   "headcount": "4",
+   "empType": "정규직",
+   "location": "경기",
+   "qualification": "<신입직원 분야> 1. 모집분야 및 응시요건 등 - 모집분야 : 일반직인턴(사무직) - 모집인원 : 4명 - 응시요건 : [필수] 하단 공인영어성적 기준을 충족하는 자 *공인영어성적 기준(1개 이상 충족 필수) : TOEIC 750점 이상, TOEIC SPEAKING IM3 이상, NEW TEPS 285점 이상 ※자세한 사항은 우리 병원 채용홈페이지 참조(http://snubh.recruiter.co.kr)",
+   "careerType": "신입",
+   "salary": null,
+   "url": "http://snubh.recruiter.co.kr",
+   "경력요구": "신입 가능",
+   "우선": false,
+   "이유": [
+    "직무: 사무 (모집명·세부직무 기준)",
+    "지역: 경기",
+    "고용형태: 정규직",
+    "연봉 미확인"
+   ],
+   "firstSeen": "2026-12-23",
+   "lastSeen": "2026-12-23"
+  },
+  {
+   "id": "alio:308251",
+   "source": "잡알리오",
+   "sector": "공공",
+   "org": "국립중앙의료원",
+   "title": "사무행정직 6급 행정(부서미정) 채용 공고",
+   "jobField": "경영.회계.사무",
+   "posted": "2026-12-22",
+   "deadline": "2027-01-05",
+   "headcount": "5",
+   "empType": "정규직",
+   "location": "서울",
+   "qualification": "[필수] 제한없음",
+   "careerType": "신입+경력",
+   "salary": null,
+   "url": "https://nmc.recruiter.co.kr/career/jobs/138104",
+   "경력요구": "신입·경력 모두",
+   "우선": false,
+   "이유": [
+    "직무: 사무 (모집명·세부직무 기준)",
+    "지역: 서울",
+    "고용형태: 정규직",
+    "연봉 미확인"
+   ],
+   "firstSeen": "2026-12-23",
+   "lastSeen": "2026-12-23"
+  }
+ ]
 }
